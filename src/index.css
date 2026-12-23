@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand Palette (60-30-10 Light Theme) */
+  --color-navy: #0A2540;
+  --color-electric-cyan: #00D4FF;
+  --color-slate-brand: #335C67;
+
+  /* Light Neutrals */
+  --color-soft-white: #F8FAFC;
+  --color-platinum: #E2E8F0;
+  --color-medium-grey: #64748B;
+
+  /* Supporting Shades */
+  --color-silver: #94A3B8;
+  --color-steel-dark: #0F172A;
+}
+
+@layer base {
+  html {
+    background-color: #F8FAFC;
+    color: #0A2540;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #0A2540;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #00D4FF;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(226, 232, 240, 0.85) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.85) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
