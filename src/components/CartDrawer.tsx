@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, Minus, Plus, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Minus, Plus, Printer, Search, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { OrderRecord, PaymentMethod } from '../types';
-import { calculateCartTotal, formatTZS, validateCheckoutForm } from '../utils/commerce';
+import {
+  calculateCartTotal,
+  findDuplicateTransactionRef,
+  formatTZS,
+  validateCheckoutForm,
+} from '../utils/commerce';
 import { EASE_ENGINEERING } from './MotionPrimitives';
+import { InvoiceModal } from './InvoiceModal';
 
 const PAYMENT_METHODS: PaymentMethod[] = [
   'M-Pesa',
@@ -38,8 +44,10 @@ export const CartDrawer: React.FC = () => {
   const [transactionRef, setTransactionRef] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [invoiceOrder, setInvoiceOrder] = useState<OrderRecord | null>(null);
 
   const totalTzs = calculateCartTotal(cart);
+  const duplicateMatch = findDuplicateTransactionRef(store.orders, transactionRef);
 
   const handleClose = () => {
     closeCart();
@@ -101,10 +109,11 @@ export const CartDrawer: React.FC = () => {
     'h-10 w-full rounded-md border border-[#E2E8F0] bg-white px-3 text-sm text-[#0A2540] placeholder:text-[#94A3B8] focus:border-[#00D4FF] focus:outline-none focus:ring-2 focus:ring-[#00D4FF]/20';
 
   return (
-    <AnimatePresence>
-      {isCartOpen && (
-        <>
+    <>
+      <AnimatePresence>
+        {isCartOpen && (
           <motion.div
+            key="cart-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -112,7 +121,10 @@ export const CartDrawer: React.FC = () => {
             onClick={handleClose}
             className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs"
           />
+        )}
+        {isCartOpen && (
           <motion.aside
+            key="cart-panel"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -366,6 +378,15 @@ export const CartDrawer: React.FC = () => {
                     {errors.transactionRef && (
                       <p className="mt-1 text-xs text-rose-600">{errors.transactionRef}</p>
                     )}
+                    {duplicateMatch && (
+                      <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700" />
+                        <span>
+                          {t.cart.duplicateRefWarning}{' '}
+                          <strong className="font-mono">{duplicateMatch.id}</strong> ({duplicateMatch.status}).
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -423,13 +444,34 @@ export const CartDrawer: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleClose}
-                    className="flex h-10 w-full items-center justify-center rounded-md bg-[#0A2540] text-sm font-semibold text-[#F8FAFC] hover:bg-[#0F172A]"
-                  >
-                    {t.cart.continueBrowsing}
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceOrder(placedOrder)}
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#00D4FF] text-sm font-semibold text-[#0A2540] hover:bg-[#00BFE6]"
+                    >
+                      <Printer className="w-4 h-4" />
+                      {t.cart.viewInvoice}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClose();
+                        navigate('/track');
+                      }}
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0A2540] hover:border-[#94A3B8]"
+                    >
+                      <Search className="w-4 h-4 text-[#335C67]" />
+                      {t.cart.trackOrder}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      className="flex h-10 w-full items-center justify-center rounded-md bg-[#0A2540] text-sm font-semibold text-[#F8FAFC] hover:bg-[#0F172A]"
+                    >
+                      {t.cart.continueBrowsing}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -468,8 +510,9 @@ export const CartDrawer: React.FC = () => {
               </div>
             )}
           </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+      <InvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
+    </>
   );
 };

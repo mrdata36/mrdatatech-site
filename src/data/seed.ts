@@ -1,10 +1,17 @@
 import type {
+  CustomerAccount,
+  InsightArticle,
+  LicenseRecord,
+  OrderRecord,
   PortfolioProject,
+  QuoteRecord,
   RetainerPlan,
   ServiceOffering,
   SiteSettings,
   SoftwareProduct,
+  SoftwareRelease,
   SupportFaq,
+  SupportTicket,
 } from '../types';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -20,6 +27,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   tigoPaybill: 'Editable Mixx by Yas / Tigo Pesa Number (Set in Admin)',
   airtelPaybill: 'Editable Airtel Money Number (Set in Admin)',
   bankDetails: 'Editable Bank Name · Account Name · Account Number (Set in Admin)',
+  maintenanceMode: false,
 };
 
 export const INITIAL_PRODUCTS: SoftwareProduct[] = [
@@ -135,6 +143,12 @@ export const INITIAL_PRODUCTS: SoftwareProduct[] = [
     ],
     previewVariant: 'pharmacy',
     featured: true,
+    platform: 'Windows / Linux / Offline',
+    fileSizeLabel: '64 MB',
+    releaseNotesEn: 'Improved FEFO batch lookup speed, 80mm thermal receipt alignment fix, and scheduled encrypted local backups.',
+    releaseNotesSw: 'Kasi kubwa ya utafutaji wa batch (FEFO), marekebisho ya risiti za 80mm, na backup za kiotomatiki.',
+    downloadUrl: '',
+    downloadAccess: 'licensed',
   },
   {
     id: 'prod-school',
@@ -242,6 +256,12 @@ export const INITIAL_PRODUCTS: SoftwareProduct[] = [
     ],
     previewVariant: 'school',
     featured: true,
+    platform: 'Web / LAN / Windows / Linux',
+    fileSizeLabel: '48 MB',
+    releaseNotesEn: 'Term fee installment receipts, configurable NECTA-style grading scales, and faster PDF report card rendering.',
+    releaseNotesSw: 'Risiti za malipo ya ada ya awamu, madaraja yanayoweza kubadilishwa, na ripoti za haraka za PDF.',
+    downloadUrl: '',
+    downloadAccess: 'free_trial',
   },
   {
     id: 'prod-business',
@@ -341,6 +361,12 @@ export const INITIAL_PRODUCTS: SoftwareProduct[] = [
     ],
     previewVariant: 'business',
     featured: true,
+    platform: 'Windows / Linux / Web',
+    fileSizeLabel: '52 MB',
+    releaseNotesEn: 'Multi-store stock transfer approvals, credit customer aging summary, and CSV export improvements.',
+    releaseNotesSw: 'Uhamisho wa bidhaa kati ya maduka, muhtasari wa madeni ya wateja, na maboresho ya CSV.',
+    downloadUrl: '',
+    downloadAccess: 'licensed',
   },
 ];
 
@@ -448,6 +474,33 @@ export const INITIAL_SERVICES: ServiceOffering[] = [
     ],
     startingPriceTzs: 400000,
     icon: 'server',
+  },
+  {
+    id: 'srv-graphics',
+    number: '05',
+    titleEn: 'Graphics & Motion Branding',
+    titleSw: 'Picha na Video za Utambulisho wa Biashara',
+    taglineEn: 'Vector brand identities, print collateral, and motion branding built with Inkscape & Kdenlive.',
+    taglineSw: 'Nembo za vekta, matangazo ya kuchapisha, na video za utambulisho kwa Inkscape na Kdenlive.',
+    descriptionEn:
+      'Give your business a sharp, consistent visual identity across print and digital channels using open-source precision tools: Inkscape for crisp scalable vector graphics and Kdenlive for clean promotional and tutorial video editing.',
+    descriptionSw:
+      'Ipe biashara yako muonekano wa kipekee na wa kitaalamu kwenye mitandao na machapisho kupitia Inkscape kwa michoro safi ya vekta na Kdenlive kwa uhariri wa video za matangazo na mafunzo.',
+    deliverablesEn: [
+      'Logo Design & Vector Brand Identity (SVG/PNG via Inkscape)',
+      'Business Cards, Flyers, Posters & Social Media Graphics',
+      'Motion Branding & Promotional Videos (via Kdenlive)',
+      'Tutorial Videos, Intro/Outro Animations & Subtitles',
+    ],
+    deliverablesSw: [
+      'Ubunifu wa Nembo na Utambulisho wa Vekta (SVG/PNG kupitia Inkscape)',
+      'Kadi za Biashara, Vipeperushi, Mabango na Picha za Mitandao',
+      'Video za Utambulisho na Matangazo (kupitia Kdenlive)',
+      'Video za Mafunzo, Intro/Outro na Manukuu (Subtitles)',
+    ],
+    startingPriceTzs: 180000,
+    icon: 'palette',
+    tools: ['Inkscape', 'Kdenlive'],
   },
 ];
 
@@ -574,6 +627,38 @@ export const INITIAL_PROJECTS: PortfolioProject[] = [
       'Mwongozo ulio wazi wa kurejesha mfumo',
     ],
   },
+  {
+    id: 'prj-graphics-branding',
+    title: 'Vector Brand Identity & Motion Promo Package',
+    category: 'Graphics & Motion',
+    status: 'Concept',
+    year: '2026',
+    summaryEn:
+      'End-to-end open-source creative workflow combining scalable Inkscape vector branding with Kdenlive motion promos and product walkthroughs.',
+    summarySw:
+      'Mfumo kamili wa ubunifu unaochanganya nembo za vekta za Inkscape na video za matangazo na mafunzo za Kdenlive.',
+    problemEn:
+      'Growing businesses often rely on low-resolution raster logos and unbranded phone clips that blur on signage, receipts, and social campaigns.',
+    problemSw:
+      'Biashara zinazokua mara nyingi hutumia nembo zisizo na ubora na video zisizohaririwa zinazoharibu muonekano kwenye mabango na mitandao.',
+    solutionEn:
+      'Deliver master editable SVG/PNG brand kits via Inkscape plus standardized intro/outro motion templates, subtitled product walkthroughs, and promo cuts produced in Kdenlive.',
+    solutionSw:
+      'Tunakabidhi kifurushi cha SVG/PNG kupitia Inkscape pamoja na violezo vya intro/outro, video za mafunzo zenye manukuu, na matangazo yaliyohaririwa kwenye Kdenlive.',
+    techStack: ['Inkscape', 'Kdenlive', 'SVG / PNG Print Masters', 'MP4 H.264', 'SRT Subtitles'],
+    capabilitiesEn: [
+      'Logo Design & Vector Brand Identity (SVG/PNG via Inkscape)',
+      'Business Cards, Flyers, Posters & Social Media Graphics',
+      'Motion Branding & Promotional Videos (via Kdenlive)',
+      'Tutorial Videos, Intro/Outro Animations & Subtitles',
+    ],
+    capabilitiesSw: [
+      'Ubunifu wa Nembo na Utambulisho wa Vekta (SVG/PNG kupitia Inkscape)',
+      'Kadi za Biashara, Vipeperushi, Mabango na Picha za Mitandao',
+      'Video za Utambulisho na Matangazo (kupitia Kdenlive)',
+      'Video za Mafunzo, Intro/Outro na Manukuu (Subtitles)',
+    ],
+  },
 ];
 
 export const RETAINER_PLANS: RetainerPlan[] = [
@@ -690,5 +775,427 @@ export const SUPPORT_FAQS: SupportFaq[] = [
     qSw: 'Je, MRDATA TECH inaweza kurekebisha mfumo uendane na kazi zetu?',
     aEn: 'Yes. Use the Quotation Request form on the Pricing page to describe your required workflow, integrations, or custom reports, and we will prepare a scoped proposal in TZS.',
     aSw: 'Ndiyo. Tumia fomu ya kuomba nukuu kwenye ukurasa wa Bei kuelezea mahitaji yako, tutakuandalia pendekezo lililo wazi kwa TZS.',
+  },
+];
+
+// Clearly labeled prototype seed data — replace with Laravel REST API + MySQL records in production.
+const daysFromNowIso = (days: number) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+export const INITIAL_CUSTOMERS: CustomerAccount[] = [
+  {
+    id: 'cust-demo',
+    fullName: 'Demo Customer Account',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    email: 'demo@customer.tz',
+    phone: '+255 7XX XXX XXX',
+    passwordHash: 'customer123',
+    createdAt: daysFromNowIso(-90),
+  },
+];
+
+export const INITIAL_ORDERS: OrderRecord[] = [
+  {
+    id: 'ORD-2601A',
+    createdAt: daysFromNowIso(-52),
+    customerId: 'cust-demo',
+    customerName: 'Demo Customer Account',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    email: 'demo@customer.tz',
+    phone: '+255 7XX XXX XXX',
+    paymentMethod: 'M-Pesa',
+    transactionRef: 'SAMPLE-MP-1042',
+    items: [
+      {
+        productId: 'prod-pharmacy',
+        productSlug: 'pharmacy-management-system',
+        productName: 'Pharmacy Management System',
+        tierKey: 'single',
+        tierLabel: 'Single Branch',
+        unitPriceTzs: 850000,
+        quantity: 1,
+        includeAnnualSupport: true,
+        annualSupportTzs: 250000,
+      },
+    ],
+    totalTzs: 1100000,
+    status: 'Delivered',
+    verifiedAt: daysFromNowIso(-51),
+    timeline: [
+      { status: 'Payment Submitted', timestamp: daysFromNowIso(-52), note: 'Order and reference submitted via checkout.' },
+      { status: 'Verified', timestamp: daysFromNowIso(-51), note: 'Payment reference verified; license issued.' },
+      { status: 'Delivered', timestamp: daysFromNowIso(-50), note: 'Installer access and onboarding checklist delivered.' },
+    ],
+  },
+  {
+    id: 'ORD-2602B',
+    createdAt: daysFromNowIso(-18),
+    customerId: 'cust-demo',
+    customerName: 'Demo Customer Account',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    email: 'demo@customer.tz',
+    phone: '+255 7XX XXX XXX',
+    paymentMethod: 'Bank Transfer',
+    transactionRef: 'SAMPLE-BK-2088',
+    items: [
+      {
+        productId: 'prod-business',
+        productSlug: 'business-management-system',
+        productName: 'Business Management System',
+        tierKey: 'multi',
+        tierLabel: 'Multi-Store',
+        unitPriceTzs: 1450000,
+        quantity: 1,
+        includeAnnualSupport: false,
+        annualSupportTzs: 420000,
+      },
+    ],
+    totalTzs: 1450000,
+    status: 'Verified',
+    verifiedAt: daysFromNowIso(-17),
+    timeline: [
+      { status: 'Payment Submitted', timestamp: daysFromNowIso(-18), note: 'Bank transfer slip reference recorded.' },
+      { status: 'Under Verification', timestamp: daysFromNowIso(-17), note: 'Finance review started.' },
+      { status: 'Verified', timestamp: daysFromNowIso(-17), note: 'Payment confirmed; license key issued.' },
+    ],
+  },
+  {
+    id: 'ORD-2603C',
+    createdAt: daysFromNowIso(-2),
+    customerName: 'Demo School Inquiry',
+    businessName: 'Sample Secondary School (Demo)',
+    email: 'bursar@example.tz',
+    phone: '+255 7XX XXX XXX',
+    paymentMethod: 'Tigo Pesa / Mixx by Yas',
+    transactionRef: 'SAMPLE-TP-3091',
+    items: [
+      {
+        productId: 'prod-school',
+        productSlug: 'school-management-system',
+        productName: 'School Management System',
+        tierKey: 'single',
+        tierLabel: 'Single Campus',
+        unitPriceTzs: 1200000,
+        quantity: 1,
+        includeAnnualSupport: true,
+        annualSupportTzs: 360000,
+      },
+    ],
+    totalTzs: 1560000,
+    status: 'Payment Submitted',
+    timeline: [
+      { status: 'Payment Submitted', timestamp: daysFromNowIso(-2), note: 'Awaiting payment verification by Admin.' },
+    ],
+  },
+];
+
+export const INITIAL_LICENSES: LicenseRecord[] = [
+  {
+    id: 'lic-demo-ph',
+    licenseKey: 'MRDATA-PH-7K4M-9R2P-4T8W',
+    orderId: 'ORD-2601A',
+    customerId: 'cust-demo',
+    customerName: 'Demo Customer Account',
+    customerEmail: 'demo@customer.tz',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    productId: 'prod-pharmacy',
+    productName: 'Pharmacy Management System',
+    licenseType: 'Single Branch',
+    status: 'Active',
+    usedDevices: 1,
+    maxDevices: 2,
+    issuedAt: daysFromNowIso(-51),
+    supportExpiryDate: daysFromNowIso(22), // Intentionally inside 30-day renewal window
+    notes: 'Demo active license with upcoming support renewal.',
+  },
+  {
+    id: 'lic-demo-bm',
+    licenseKey: 'MRDATA-BM-3N8Q-6V5H-2Z9C',
+    orderId: 'ORD-2602B',
+    customerId: 'cust-demo',
+    customerName: 'Demo Customer Account',
+    customerEmail: 'demo@customer.tz',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    productId: 'prod-business',
+    productName: 'Business Management System',
+    licenseType: 'Multi-Branch',
+    status: 'Active',
+    usedDevices: 3,
+    maxDevices: 8,
+    issuedAt: daysFromNowIso(-17),
+    supportExpiryDate: daysFromNowIso(348),
+    notes: 'Multi-store license activated for sample testing.',
+  },
+  {
+    id: 'lic-demo-sc-exp',
+    licenseKey: 'MRDATA-SC-5D2F-8J7K-9M3N',
+    customerId: 'cust-demo',
+    customerName: 'Demo Customer Account',
+    customerEmail: 'demo@customer.tz',
+    businessName: 'Sample Pharmacy Branch (Demo)',
+    productId: 'prod-school',
+    productName: 'School Management System',
+    licenseType: 'Single Branch',
+    status: 'Expired',
+    usedDevices: 1,
+    maxDevices: 2,
+    issuedAt: daysFromNowIso(-400),
+    supportExpiryDate: daysFromNowIso(-35),
+    notes: 'Expired sample license to demonstrate renewal & download gating.',
+  },
+];
+
+export const INITIAL_RELEASES: SoftwareRelease[] = [
+  {
+    id: 'rel-ph-24',
+    productId: 'prod-pharmacy',
+    productName: 'Pharmacy Management System',
+    version: '2.4.1',
+    fileType: 'Installer',
+    fileLabel: 'mrdata-pharmacy-setup-2.4.1.exe',
+    fileSizeLabel: '64 MB',
+    downloadUrl: '#download-placeholder-pharmacy-2.4.1',
+    releaseNotesEn: 'Improved FEFO batch lookup speed, 80mm thermal receipt alignment fix, and encrypted local backup scheduling.',
+    releaseNotesSw: 'Kasi kubwa ya utafutaji wa batch (FEFO), marekebisho ya risiti za 80mm, na backup za kiotomatiki.',
+    releaseDate: '2026-10-12',
+    minSupportedVersion: '2.0.0',
+    status: 'Active',
+  },
+  {
+    id: 'rel-ph-man',
+    productId: 'prod-pharmacy',
+    productName: 'Pharmacy Management System',
+    version: '2.4',
+    fileType: 'User Manual',
+    fileLabel: 'Pharmacy-Operations-Manual-v2.4.pdf',
+    fileSizeLabel: '4.2 MB',
+    downloadUrl: '#download-placeholder-pharmacy-manual',
+    releaseNotesEn: 'Step-by-step dispensing, batch import, expiry audit, and daily shift reconciliation guide.',
+    releaseNotesSw: 'Mwongozo wa hatua kwa hatua wa mauzo, batch, ukaguzi wa expiry, na hesabu za mwisho wa siku.',
+    releaseDate: '2026-09-28',
+    minSupportedVersion: '2.0.0',
+    status: 'Active',
+  },
+  {
+    id: 'rel-bm-21',
+    productId: 'prod-business',
+    productName: 'Business Management System',
+    version: '2.1.0',
+    fileType: 'Installer',
+    fileLabel: 'mrdata-business-suite-2.1.0.zip',
+    fileSizeLabel: '52 MB',
+    downloadUrl: '#download-placeholder-business-2.1.0',
+    releaseNotesEn: 'Multi-store stock transfer approvals, credit customer aging summary, and CSV export improvements.',
+    releaseNotesSw: 'Uhamisho wa bidhaa kati ya maduka, muhtasari wa madeni ya wateja, na maboresho ya CSV.',
+    releaseDate: '2026-11-04',
+    minSupportedVersion: '1.8.0',
+    status: 'Active',
+  },
+  {
+    id: 'rel-bm-notes',
+    productId: 'prod-business',
+    productName: 'Business Management System',
+    version: '2.1.0',
+    fileType: 'Release Notes',
+    fileLabel: 'Business-Release-Notes-2.1.0.pdf',
+    fileSizeLabel: '1.1 MB',
+    downloadUrl: '#download-placeholder-business-notes',
+    releaseNotesEn: 'Summary of schema upgrades, database backup instructions, and new role permission flags.',
+    releaseNotesSw: 'Muhtasari wa maboresho ya hifadhidata, maelekezo ya backup, na ruhusa mpya za watumiaji.',
+    releaseDate: '2026-11-04',
+    minSupportedVersion: '1.8.0',
+    status: 'Active',
+  },
+  {
+    id: 'rel-sc-19',
+    productId: 'prod-school',
+    productName: 'School Management System',
+    version: '1.9.3',
+    fileType: 'Installer',
+    fileLabel: 'mrdata-school-portal-1.9.3.tar.gz',
+    fileSizeLabel: '48 MB',
+    downloadUrl: '#download-placeholder-school-1.9.3',
+    releaseNotesEn: 'Term fee installment receipts, configurable NECTA-style grading scales, and faster report card PDF rendering.',
+    releaseNotesSw: 'Risiti za malipo ya ada ya awamu, madaraja yanayoweza kubadilishwa, na ripoti za haraka za PDF.',
+    releaseDate: '2026-10-20',
+    minSupportedVersion: '1.5.0',
+    status: 'Active',
+  },
+];
+
+export const INITIAL_QUOTES: QuoteRecord[] = [
+  {
+    id: 'QTE-2601X',
+    createdAt: daysFromNowIso(-6),
+    name: 'Sample Organization',
+    businessName: 'Demo Retail Group',
+    email: 'procurement@example.tz',
+    phone: '+255 7XX XXX XXX',
+    service: 'Cybersecurity & Networking',
+    budgetRange: 'TZS 1M – 3M',
+    description: 'Requesting LAN segmentation, guest Wi-Fi isolation, and MikroTik firewall review for two office floors.',
+    preferredContact: 'WhatsApp',
+    status: 'New',
+    internalNotes: '',
+  },
+];
+
+export const INITIAL_TICKETS: SupportTicket[] = [
+  {
+    id: 'TKT-2601A',
+    createdAt: daysFromNowIso(-4),
+    customerId: 'cust-demo',
+    name: 'Demo Customer Account',
+    email: 'demo@customer.tz',
+    phone: '+255 7XX XXX XXX',
+    productOrService: 'Pharmacy Management System',
+    priority: 'Normal',
+    subject: 'Thermal printer paper width setup',
+    message: 'Need guidance switching the POS receipt layout from 58mm to 80mm thermal paper.',
+    status: 'In Progress',
+    resolutionNote: 'Sent 80mm driver profile instructions; awaiting confirmation.',
+  },
+];
+
+export const INITIAL_ARTICLES: InsightArticle[] = [
+  {
+    id: 'art-linux-backup',
+    slug: 'automated-linux-backups-3-2-1-rule',
+    category: 'Linux',
+    titleEn: 'Automated Linux Server Backups Using the 3-2-1 Rule',
+    titleSw: 'Backup za Kiotomatiki za Seva ya Linux kwa Kanuni ya 3-2-1',
+    excerptEn:
+      'A practical guide to keeping database dumps encrypted, versioned, and recoverable off-site without expensive enterprise tooling.',
+    excerptSw:
+      'Mwongozo wa vitendo wa kuhifadhi nakala za hifadhidata kwa usalama, zilizofungwa kwa usimbaji fiche, na zilizo rahisi kurejesha.',
+    bodyEn: [
+      'Running business software on a single VPS or office server without verified backups creates unnecessary operational risk. A hardware failure, accidental deletion, or ransomware event can halt daily operations immediately.',
+      'The 3-2-1 rule gives small and medium organizations a straightforward baseline: keep three total copies of your data, store them on two different media types, and keep at least one encrypted copy off-site.',
+      'On Ubuntu or Debian servers, combine scheduled database dumps (pg_dump or mysqldump) with tools such as restic or borgbackup via systemd timers. Always verify restoration into a staging container at least once per month—an untested backup is only an assumption.',
+    ],
+    bodySw: [
+      'Kuendesha mifumo ya biashara kwenye seva moja bila backup zilizohakikiwa ni hatari kubwa. Hitilafu ya kifaa au kufutwa kwa bahati mbaya kunaweza kusimamisha kazi mara moja.',
+      'Kanuni ya 3-2-1 inatoa msingi rahisi: weka nakala tatu za data zako, kwenye aina mbili tofauti za hifadhi, na angalau nakala moja iliyofungwa kwa usalama iwe nje ya ofisi.',
+      'Kwenye seva za Ubuntu au Debian, tumia ratiba ya systemd kuendesha backup za hifadhidata na zana kama restic. Hakikisha unajaribu kurejesha (restore test) angalau mara moja kwa mwezi.',
+    ],
+    author: 'MRDATA Engineering',
+    readTimeMin: 4,
+    publishedAt: '2026-10-15',
+    status: 'Published',
+    relatedRoute: '/services',
+    relatedLabelEn: 'Explore System Administration',
+    relatedLabelSw: 'Tazama Huduma za Seva',
+  },
+  {
+    id: 'art-vlan-pos',
+    slug: 'separating-pos-and-guest-wifi-with-vlans',
+    category: 'Networking',
+    titleEn: 'Why Shops Should Separate POS Terminals from Guest Wi-Fi',
+    titleSw: 'Kwa Nini Maduka Yanapaswa Kutenganisha POS na Wi-Fi ya Wageni',
+    excerptEn:
+      'Prevent bandwidth contention and lateral network exposure by isolating business terminals using VLANs and firewall policies.',
+    excerptSw:
+      'Zuia msongamano wa mtandao na hatari za kiusalama kwa kutenganisha vifaa vya kazi kwa kutumia VLAN na sheria za firewall.',
+    bodyEn: [
+      'In many retail shops, pharmacies, and offices, a single ISP router handles POS computers, printers, local servers, staff phones, and customer guest Wi-Fi on one flat subnet.',
+      'Flat networks expose internal accounting or POS interfaces to unknown devices and allow large downloads or streaming to stall payment and dispensing workflows during busy hours.',
+      'Segmenting traffic into separate VLANs (Management, POS/Internal, Staff, and Guest) with strict drop rules between Guest and Internal subnets dramatically improves both stability and security with minimal hardware cost.',
+    ],
+    bodySw: [
+      'Katika maduka na ofisi nyingi, router moja huunganisha kompyuta za POS, printa, seva za ndani, simu za wafanyakazi, na Wi-Fi ya wageni kwenye mtandao mmoja.',
+      'Hali hii inaweka mifumo ya fedha na mauzo katika hatari ya kufikiwa na vifaa visivyojulikana na pia hupunguza kasi ya mtandao wakati wa kazi nyingi.',
+      'Kugawanya mtandao katika VLAN tofauti (Usimamizi, POS/Ndani, Wafanyakazi, na Wageni) pamoja na sheria za firewall huimarisha usalama na uthabiti wa mtandao.',
+    ],
+    author: 'MRDATA Engineering',
+    readTimeMin: 3,
+    publishedAt: '2026-10-29',
+    status: 'Published',
+    relatedRoute: '/portfolio',
+    relatedLabelEn: 'View Network Blueprint',
+    relatedLabelSw: 'Tazama Muundo wa Mtandao',
+  },
+  {
+    id: 'art-ssh-hardening',
+    slug: 'practical-ssh-and-firewall-hardening-checklist',
+    category: 'Cybersecurity',
+    titleEn: 'Practical SSH & Firewall Hardening Checklist for Business VPS',
+    titleSw: 'Orodha ya Vitendo ya Kulinda SSH na Firewall Kwenye VPS ya Biashara',
+    excerptEn:
+      'Essential baseline steps to eliminate brute-force risk, disable root password logins, and expose only required web ports.',
+    excerptSw:
+      'Hatua muhimu za kuondoa hatari ya mashambulizi ya nywila, kuzima kuingia kwa root, na kufungua milango (ports) inayohitajika pekee.',
+    bodyEn: [
+      'The moment a fresh cloud server receives a public IPv4 address, automated scanners begin probing SSH port 22 and common database ports within minutes.',
+      'A clean hardening baseline starts with SSH key-only authentication, disabling direct root logins, enabling a default-deny firewall (UFW or nftables) allowing only ports 80/443 and restricted management access, and configuring fail2ban.',
+      'Pair perimeter rules with automatic security updates and separate least-privilege service accounts so compromised web processes cannot modify system binaries.',
+    ],
+    bodySw: [
+      'Mara tu seva mpya inapopata IP ya umma, programu za uchunguzi huanza kujaribu kuingia kupitia SSH port 22 na milango ya hifadhidata ndani ya dakika chache.',
+      'Msingi imara wa ulinzi huanza na funguo za SSH pekee, kuzima kuingia kwa root, kuwasha firewall (UFW) inayoruhusu ports zinazohitajika pekee, na kuweka fail2ban.',
+      'Ongeza masasisho ya usalama ya kiotomatiki na akaunti zenye ruhusa ndogo kwa kila huduma ili kupunguza athari za hitilafu.',
+    ],
+    author: 'MRDATA Engineering',
+    readTimeMin: 4,
+    publishedAt: '2026-11-08',
+    status: 'Published',
+    relatedRoute: '/services',
+    relatedLabelEn: 'Request Security Review',
+    relatedLabelSw: 'Omba Ukaguzi wa Usalama',
+  },
+  {
+    id: 'art-offline-pos',
+    slug: 'designing-offline-first-software-for-local-operations',
+    category: 'Software Dev',
+    titleEn: 'Designing Offline-First Business Software for Unstable Connectivity',
+    titleSw: 'Kubuni Programu Zinazofanya Kazi Offline kwa Mazingira ya Biashara',
+    excerptEn:
+      'How local storage, idempotent sync queues, and clear conflict handling keep pharmacies and shops selling when internet drops.',
+    excerptSw:
+      'Jinsi hifadhidata ya ndani na usawazishaji salama unavyowezesha maduka na famasia kuendelea kuuza hata mtandao ukikatika.',
+    bodyEn: [
+      'Cloud-only web apps work well in reliable fiber offices, but a brief ISP outage at a retail pharmacy or hardware store immediately halts checkout lines and frustrates customers.',
+      'An offline-first design treats the local database as the primary source of truth during operations. Sales, receipts, and batch deductions commit locally in milliseconds.',
+      'Background sync pushes signed transaction batches to a central server once connectivity returns, using unique client-generated IDs to prevent duplicate accounting entries.',
+    ],
+    bodySw: [
+      'Programu za mtandaoni pekee hufanya kazi vizuri wakati kuna intaneti imara, lakini kukatika kwa mtandao kunaweza kusimamisha mauzo dukani.',
+      'Muundo wa offline-first hutumia hifadhidata ya ndani kama chanzo kikuu wakati wa kazi. Mauzo na risiti huhifadhiwa papo hapo ndani ya kompyuta.',
+      'Usawazishaji hutuma miamala kwa seva kuu mtandao ukirudi kwa kutumia vitambulisho vya kipekee ili kuzuia rekodi kujirudia.',
+    ],
+    author: 'MRDATA Engineering',
+    readTimeMin: 5,
+    publishedAt: '2026-11-16',
+    status: 'Published',
+    relatedRoute: '/software/pharmacy-management-system',
+    relatedLabelEn: 'See Pharmacy System',
+    relatedLabelSw: 'Tazama Mfumo wa Famasia',
+  },
+  {
+    id: 'art-ups-lan',
+    slug: 'power-protection-and-structured-cabling-basics',
+    category: 'IT Infrastructure',
+    titleEn: 'Power Protection & Structured Cabling Basics for Small Offices',
+    titleSw: 'Misingi ya Ulinzi wa Umeme na Nyaya za Mtandao kwa Ofisi Ndogo',
+    excerptEn:
+      'Why pure sine-wave UPS sizing, labeled patch panels, and proper grounding prevent costly hardware downtime.',
+    excerptSw:
+      'Kwa nini uchaguzi sahihi wa UPS, mpangilio wa nyaya zenye lebo, na grounding hupunguza gharama za matengenezo ya vifaa.',
+    bodyEn: [
+      'Unstable power and tangled cabling cause more everyday IT disruptions in growing businesses than software bugs. Corrupted databases frequently trace back to sudden power loss during disk writes.',
+      'Every local server, core switch, and POS terminal should sit behind a properly rated UPS with clean shutdown procedures configured for extended outages.',
+      'Use labeled Cat6 cabling terminated into a small wall-mounted patch panel instead of loose cables under desks. Troubleshooting drops from hours to minutes when every wall port maps cleanly to a numbered switch port.',
+    ],
+    bodySw: [
+      'Umeme usio imara na nyaya zilizosokotana husababisha hitilafu nyingi za IT kuliko kasoro za programu. Hifadhidata nyingi huharibika umeme ukikatika ghafla.',
+      'Kila seva ya ndani, switch kuu, na kompyuta ya POS inapaswa kuwa na UPS yenye uwezo sahihi ili kuruhusu kufunga mfumo salama.',
+      'Tumia nyaya za Cat6 zenye lebo kwenye patch panel ndogo badala ya nyaya zilizotawanyika chini ya meza ili kurahisisha utatuzi wa hitilafu.',
+    ],
+    author: 'MRDATA Engineering',
+    readTimeMin: 3,
+    publishedAt: '2026-11-24',
+    status: 'Published',
+    relatedRoute: '/services',
+    relatedLabelEn: 'Explore IT Support',
+    relatedLabelSw: 'Tazama Huduma za IT',
   },
 ];

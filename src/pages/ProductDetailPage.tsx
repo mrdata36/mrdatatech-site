@@ -1,11 +1,25 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronDown, MessageCircle, ShoppingBag } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  HardDrive,
+  MessageCircle,
+  Monitor,
+  ShoppingBag,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { LicenseTierKey } from '../types';
 import { EASE_ENGINEERING, StatusLabel } from '../components/MotionPrimitives';
-import { SoftwareMockup } from '../components/SoftwareMockup';
-import { buildWhatsAppUrl, formatTZS } from '../utils/commerce';
+import { SoftwareCoverPreview } from '../components/SoftwareCoverPreview';
+import { SoftwareDownloadModal } from '../components/SoftwareDownloadModal';
+import {
+  buildWhatsAppUrl,
+  formatTZS,
+  isValidDirectDownloadUrl,
+} from '../utils/commerce';
 
 export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const { store, navigate, addToCart, openBookingModal, t, language } = useApp();
@@ -14,6 +28,7 @@ export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [tierKey, setTierKey] = useState<LicenseTierKey>('single');
   const [includeSupport, setIncludeSupport] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
 
   if (!product) {
     return (
@@ -93,7 +108,45 @@ export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">{description}</p>
           </div>
 
-          <SoftwareMockup variant={product.previewVariant} />
+          <SoftwareCoverPreview product={product} alt={`${title} screenshot`} />
+
+          {/* Release Metadata & Notes */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-lg border border-[#E2E8F0] bg-white p-3.5 flex items-center gap-2.5 shadow-xs">
+              <Monitor className="w-4 h-4 text-[#335C67] shrink-0" />
+              <div>
+                <p className="text-[11px] text-[#64748B]">{t.software.platform}</p>
+                <p className="font-mono font-semibold text-[#0A2540]">
+                  {product.platform || product.connectivity}
+                </p>
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-white p-3.5 flex items-center gap-2.5 shadow-xs">
+              <HardDrive className="w-4 h-4 text-[#335C67] shrink-0" />
+              <div>
+                <p className="text-[11px] text-[#64748B]">{t.software.fileSize}</p>
+                <p className="font-mono font-semibold text-[#0A2540]">
+                  {product.fileSizeLabel || '—'} ·{' '}
+                  {(product.downloadAccess ?? 'licensed') === 'free_trial'
+                    ? t.software.freeTrial
+                    : t.software.licensedEdition}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {(product.releaseNotesEn || product.releaseNotesSw) && (
+            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-2 shadow-xs">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#335C67]">
+                {t.software.releaseNotes} — {product.version}
+              </h2>
+              <p className="text-sm text-[#64748B] leading-relaxed">
+                {language === 'sw'
+                  ? product.releaseNotesSw || product.releaseNotesEn
+                  : product.releaseNotesEn || product.releaseNotesSw}
+              </p>
+            </section>
+          )}
 
           {/* Features */}
           <section className="space-y-4 border-t border-[#E2E8F0] pt-8">
@@ -238,6 +291,29 @@ export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               {t.software.addToCart}
             </button>
 
+            {(product.downloadAccess ?? 'licensed') === 'free_trial' &&
+            isValidDirectDownloadUrl(product.downloadUrl) ? (
+              <a
+                href={product.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#0A2540] text-sm font-semibold text-[#F8FAFC] hover:bg-[#0F172A] transition-colors"
+              >
+                <Download className="w-4 h-4 text-[#00D4FF]" />
+                {t.software.downloadBtn}
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowDownloadModal(true)}
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#0A2540] text-sm font-semibold text-[#F8FAFC] hover:bg-[#0F172A] transition-colors"
+              >
+                <Download className="w-4 h-4 text-[#00D4FF]" />
+                {t.software.getSoftware}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => openBookingModal(`${product.name} — ${activeTier.labelEn} (Demo)`)}
@@ -258,6 +334,11 @@ export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
         </aside>
       </div>
+
+      <SoftwareDownloadModal
+        product={showDownloadModal ? product : null}
+        onClose={() => setShowDownloadModal(false)}
+      />
     </div>
   );
 };

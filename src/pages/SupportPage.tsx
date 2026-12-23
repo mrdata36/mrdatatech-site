@@ -6,7 +6,7 @@ import type { TicketPriority } from '../types';
 import { validateTicketForm } from '../utils/commerce';
 
 export const SupportPage: React.FC = () => {
-  const { store, t, language, submitTicket } = useApp();
+  const { store, t, language, submitTicket, navigate } = useApp();
   const [faqQuery, setFaqQuery] = useState('');
   const [openFaqId, setOpenFaqId] = useState<string | null>(SUPPORT_FAQS[0].id);
 
@@ -67,11 +67,21 @@ export const SupportPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-14 space-y-14">
-      <div className="max-w-2xl space-y-3">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0A2540]">
-          {t.support.title}
-        </h1>
-        <p className="text-sm sm:text-base text-[#64748B]">{t.support.subtitle}</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0A2540]">
+            {t.support.title}
+          </h1>
+          <p className="text-sm sm:text-base text-[#64748B]">{t.support.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/track')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3.5 text-xs font-semibold text-[#0A2540] hover:border-[#00D4FF] w-fit shadow-xs"
+        >
+          <Search className="w-3.5 h-3.5 text-[#335C67]" />
+          {t.track.linkLabel}
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">

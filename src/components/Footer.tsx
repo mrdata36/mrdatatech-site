@@ -39,6 +39,11 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => navigate('/downloads')} className="hover:text-[#00D4FF] transition-colors">
+                  {t.nav.downloads}
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => navigate('/portfolio')} className="hover:text-[#00D4FF] transition-colors">
                   {t.nav.portfolio}
                 </button>
@@ -46,6 +51,11 @@ export const Footer: React.FC = () => {
               <li>
                 <button type="button" onClick={() => navigate('/pricing')} className="hover:text-[#00D4FF] transition-colors">
                   {t.nav.pricing}
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigate('/insights')} className="hover:text-[#00D4FF] transition-colors">
+                  {t.nav.insights}
                 </button>
               </li>
               <li>
@@ -88,7 +98,13 @@ export const Footer: React.FC = () => {
           <p>
             © {new Date().getFullYear()} {s.brandName}. {t.footer.rights}
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
+            <button type="button" onClick={() => navigate('/track')} className="hover:text-[#00D4FF] transition-colors">
+              {t.track.linkLabel}
+            </button>
+            <button type="button" onClick={() => navigate('/customer/login')} className="hover:text-[#00D4FF] transition-colors">
+              {t.nav.portal}
+            </button>
             <button type="button" onClick={() => navigate('/contact')} className="hover:text-[#00D4FF] transition-colors">
               {t.nav.contact}
             </button>

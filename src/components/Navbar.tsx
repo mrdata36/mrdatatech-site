@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, Menu, ShoppingBag, X } from 'lucide-react';
+import { Lock, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { RoutePath } from '../types';
 import { BrandMark } from './BrandMark';
@@ -16,6 +16,7 @@ export const Navbar: React.FC = () => {
     cartCount,
     openCart,
     store,
+    currentCustomer,
   } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -23,9 +24,11 @@ export const Navbar: React.FC = () => {
     { path: '/', label: t.nav.home },
     { path: '/about', label: t.nav.about },
     { path: '/software', label: t.nav.software },
+    { path: '/downloads', label: t.nav.downloads },
     { path: '/services', label: t.nav.services },
     { path: '/portfolio', label: t.nav.portfolio },
     { path: '/pricing', label: t.nav.pricing },
+    { path: '/insights', label: t.nav.insights },
     { path: '/contact', label: t.nav.contact },
     { path: '/support', label: t.nav.support },
   ];
@@ -69,7 +72,7 @@ export const Navbar: React.FC = () => {
                   key={item.path}
                   type="button"
                   onClick={() => handleNav(item.path)}
-                  className={`relative px-2.5 xl:px-3 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`relative px-2 xl:px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active ? 'text-[#0A2540]' : 'text-[#64748B] hover:text-[#0A2540]'
                   }`}
                 >
@@ -129,6 +132,21 @@ export const Navbar: React.FC = () => {
               <span className="font-mono text-xs font-semibold tabular-nums">{cartCount}</span>
             </button>
 
+            {/* Customer Portal Icon */}
+            <button
+              type="button"
+              onClick={() => handleNav(currentCustomer ? '/customer/dashboard' : '/customer/login')}
+              aria-label={t.nav.portal}
+              title={t.nav.portal}
+              className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-md border transition-colors shrink-0 ${
+                route.startsWith('/customer')
+                  ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-[#0A2540]'
+                  : 'border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0A2540] hover:border-[#94A3B8]'
+              }`}
+            >
+              <User className="w-4 h-4" />
+            </button>
+
             {/* Admin Lock Icon */}
             <button
               type="button"
@@ -169,17 +187,20 @@ export const Navbar: React.FC = () => {
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs lg:hidden"
-            />
-            <motion.aside
-              initial={{ x: '100%' }}
+          <motion.div
+            key="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs lg:hidden"
+          />
+        )}
+        {mobileOpen && (
+          <motion.aside
+            key="mobile-nav-panel"
+            initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.28, ease: EASE_ENGINEERING }}
@@ -223,8 +244,24 @@ export const Navbar: React.FC = () => {
                 })}
                 <button
                   type="button"
-                  onClick={() => handleNav('/admin')}
+                  onClick={() => handleNav('/track')}
                   className="mt-2 flex min-h-[44px] items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 text-left text-sm font-medium text-[#335C67] hover:text-[#0A2540]"
+                >
+                  <Search className="w-4 h-4" />
+                  {t.nav.track}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNav(currentCustomer ? '/customer/dashboard' : '/customer/login')}
+                  className="flex min-h-[44px] items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 text-left text-sm font-medium text-[#335C67] hover:text-[#0A2540]"
+                >
+                  <User className="w-4 h-4" />
+                  {t.nav.portal}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNav('/admin')}
+                  className="flex min-h-[44px] items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 text-left text-sm font-medium text-[#335C67] hover:text-[#0A2540]"
                 >
                   <Lock className="w-4 h-4" />
                   {t.nav.admin}
@@ -257,8 +294,7 @@ export const Navbar: React.FC = () => {
                   {t.nav.getQuote}
                 </button>
               </div>
-            </motion.aside>
-          </>
+          </motion.aside>
         )}
       </AnimatePresence>
     </>

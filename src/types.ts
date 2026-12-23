@@ -4,13 +4,24 @@ export type RoutePath =
   | '/'
   | '/about'
   | '/software'
+  | '/downloads'
   | '/services'
   | '/portfolio'
   | '/pricing'
   | '/contact'
   | '/support'
+  | '/track'
+  | '/insights'
   | '/admin'
-  | `/software/${string}`;
+  | '/customer/login'
+  | '/customer/register'
+  | '/customer/dashboard'
+  | '/customer/orders'
+  | '/customer/licenses'
+  | '/customer/downloads'
+  | '/customer/support'
+  | `/software/${string}`
+  | `/insights/${string}`;
 
 export type ProductStatus = 'Available' | 'In Development' | 'Concept';
 export type ProjectStatus = 'Completed' | 'In Development' | 'Concept';
@@ -56,6 +67,13 @@ export interface SoftwareProduct {
   faqs: ProductFaq[];
   previewVariant: 'pharmacy' | 'school' | 'business';
   featured: boolean;
+  coverImageUrl?: string;
+  platform?: string;
+  fileSizeLabel?: string;
+  releaseNotesEn?: string;
+  releaseNotesSw?: string;
+  downloadUrl?: string;
+  downloadAccess?: 'free_trial' | 'licensed';
 }
 
 export interface ServiceOffering {
@@ -70,13 +88,14 @@ export interface ServiceOffering {
   deliverablesEn: string[];
   deliverablesSw: string[];
   startingPriceTzs: number;
-  icon: 'code' | 'headset' | 'shield' | 'server';
+  icon: 'code' | 'headset' | 'shield' | 'server' | 'palette';
+  tools?: string[];
 }
 
 export interface PortfolioProject {
   id: string;
   title: string;
-  category: 'Software' | 'Websites' | 'Networking' | 'Security';
+  category: 'Software' | 'Websites' | 'Networking' | 'Security' | 'Graphics & Motion';
   status: ProjectStatus;
   summaryEn: string;
   summarySw: string;
@@ -103,11 +122,27 @@ export interface CartItem {
 }
 
 export type PaymentMethod = 'M-Pesa' | 'Tigo Pesa / Mixx by Yas' | 'Airtel Money' | 'Bank Transfer';
-export type OrderStatus = 'Pending' | 'Verified' | 'Delivered';
+
+export type OrderStatus =
+  | 'Pending'
+  | 'Awaiting Payment'
+  | 'Payment Submitted'
+  | 'Under Verification'
+  | 'Verified'
+  | 'Rejected'
+  | 'Delivered'
+  | 'Cancelled';
+
+export interface OrderTimelineEntry {
+  status: OrderStatus;
+  timestamp: string;
+  note?: string;
+}
 
 export interface OrderRecord {
   id: string;
   createdAt: string;
+  customerId?: string;
   customerName: string;
   businessName: string;
   email: string;
@@ -118,6 +153,85 @@ export interface OrderRecord {
   totalTzs: number;
   status: OrderStatus;
   notes?: string;
+  rejectionReason?: string;
+  verifiedAt?: string;
+  timeline?: OrderTimelineEntry[];
+}
+
+export type LicenseStatus = 'Active' | 'Expired' | 'Revoked';
+
+export interface LicenseRecord {
+  id: string;
+  licenseKey: string; // Format: MRDATA-XX-XXXX-XXXX-XXXX
+  orderId?: string;
+  customerId?: string;
+  customerName: string;
+  customerEmail: string;
+  businessName: string;
+  productId: string;
+  productName: string;
+  licenseType: 'Single Branch' | 'Multi-Branch' | 'Lifetime' | 'Enterprise';
+  status: LicenseStatus;
+  usedDevices: number;
+  maxDevices: number;
+  issuedAt: string;
+  supportExpiryDate: string; // ISO date string
+  notes?: string;
+}
+
+export type ReleaseFileType = 'Installer' | 'User Manual' | 'Release Notes' | 'Update Patch';
+
+export interface SoftwareRelease {
+  id: string;
+  productId: string;
+  productName: string;
+  version: string;
+  fileType: ReleaseFileType;
+  fileLabel: string;
+  fileSizeLabel: string;
+  downloadUrl: string; // Placeholder URL — swap with Laravel signed URL later
+  releaseNotesEn: string;
+  releaseNotesSw: string;
+  releaseDate: string;
+  minSupportedVersion: string;
+  status: 'Active' | 'Archived';
+}
+
+export type ArticleCategory =
+  | 'Linux'
+  | 'Cybersecurity'
+  | 'Networking'
+  | 'Software Dev'
+  | 'IT Infrastructure';
+
+export interface InsightArticle {
+  id: string;
+  slug: string;
+  category: ArticleCategory;
+  titleEn: string;
+  titleSw: string;
+  excerptEn: string;
+  excerptSw: string;
+  bodyEn: string[];
+  bodySw: string[];
+  author: string;
+  readTimeMin: number;
+  publishedAt: string;
+  status: 'Published' | 'Draft';
+  relatedRoute?: RoutePath;
+  relatedLabelEn?: string;
+  relatedLabelSw?: string;
+}
+
+export interface CustomerAccount {
+  id: string;
+  fullName: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  // Demo only — never store raw passwords in production; use Laravel Sanctum backend auth
+  passwordHash: string;
+  createdAt: string;
 }
 
 export type QuoteStatus = 'New' | 'Reviewed' | 'Quoted' | 'Closed';
@@ -143,6 +257,7 @@ export type TicketPriority = 'Normal' | 'Urgent' | 'Critical';
 export interface SupportTicket {
   id: string;
   createdAt: string;
+  customerId?: string;
   name: string;
   email: string;
   phone: string;
@@ -167,6 +282,7 @@ export interface SiteSettings {
   tigoPaybill: string;
   airtelPaybill: string;
   bankDetails: string;
+  maintenanceMode: boolean;
 }
 
 export interface SupportFaq {
@@ -199,5 +315,9 @@ export interface StoreState {
   orders: OrderRecord[];
   quotes: QuoteRecord[];
   tickets: SupportTicket[];
+  licenses: LicenseRecord[];
+  releases: SoftwareRelease[];
+  articles: InsightArticle[];
+  customers: CustomerAccount[];
   settings: SiteSettings;
 }

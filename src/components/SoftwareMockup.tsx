@@ -17,12 +17,12 @@ export const SoftwareMockup: React.FC<SoftwareMockupProps> = ({ variant, compact
       { drug: 'ORS Sachet Pack', batch: 'BT-2519', exp: '310 days', qty: '140', status: 'In Stock', cls: 'text-emerald-700' },
     ];
     return (
-      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left">
+      <div className={`rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left ${compact ? 'min-h-[242px] flex flex-col' : ''}`}>
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#0F172A]">
           <span className="font-mono text-[10px] text-[#E2E8F0]">Pharmacy POS · FEFO Queue (Preview)</span>
           <span className="font-mono text-[10px] text-[#00D4FF]">Offline Ready</span>
         </div>
-        <div className={compact ? 'p-3' : 'p-4'}>
+        <div className={compact ? 'p-3 flex-1 flex flex-col justify-between' : 'p-4'}>
           <div className="grid grid-cols-3 gap-2 mb-3">
             <div className="rounded-md bg-white p-2 border border-[#E2E8F0]">
               <p className="text-[10px] text-[#64748B]">Counter Queue</p>
@@ -74,12 +74,12 @@ export const SoftwareMockup: React.FC<SoftwareMockupProps> = ({ variant, compact
       { id: 'ADM-0145', name: 'Form IV · Stream C', fee: 'Balance Due', avg: '59%', grade: 'C+' },
     ];
     return (
-      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left">
+      <div className={`rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left ${compact ? 'min-h-[242px] flex flex-col' : ''}`}>
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#0F172A]">
           <span className="font-mono text-[10px] text-[#E2E8F0]">School Ledger · Academic & Fees (Preview)</span>
           <span className="font-mono text-[10px] text-[#00D4FF]">Term View</span>
         </div>
-        <div className={compact ? 'p-3' : 'p-4'}>
+        <div className={compact ? 'p-3 flex-1 flex flex-col justify-between' : 'p-4'}>
           <div className="grid grid-cols-3 gap-2 mb-3">
             <div className="rounded-md bg-white p-2 border border-[#E2E8F0]">
               <p className="text-[10px] text-[#64748B]">Modules</p>
@@ -133,12 +133,12 @@ export const SoftwareMockup: React.FC<SoftwareMockupProps> = ({ variant, compact
     { item: 'P&L Summary', detail: 'Gross & Net Margin', value: 'Exportable', cls: 'text-[#0A2540]' },
   ];
   return (
-    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left">
+    <div className={`rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden text-left ${compact ? 'min-h-[242px] flex flex-col' : ''}`}>
       <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#0F172A]">
         <span className="font-mono text-[10px] text-[#E2E8F0]">Business Operations · Cashflow (Preview)</span>
         <span className="font-mono text-[10px] text-[#00D4FF]">TZS Ledger</span>
       </div>
-      <div className={compact ? 'p-3' : 'p-4'}>
+      <div className={compact ? 'p-3 flex-1 flex flex-col justify-between' : 'p-4'}>
         <div className="grid grid-cols-12 gap-1.5 items-end h-14 mb-3 px-1 border-b border-[#E2E8F0] pb-2">
           {[35, 52, 44, 68, 58, 76, 62, 84, 70, 88, 79, 92].map((h, idx) => (
             <div

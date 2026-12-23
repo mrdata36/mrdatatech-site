@@ -9,7 +9,7 @@ import {
   StatusLabel,
 } from '../components/MotionPrimitives';
 
-const PORTFOLIO_FILTERS = ['All', 'Software', 'Websites', 'Networking', 'Security'] as const;
+const PORTFOLIO_FILTERS = ['All', 'Software', 'Websites', 'Networking', 'Security', 'Graphics & Motion'] as const;
 
 export const PortfolioPage: React.FC = () => {
   const { store, t, language, openBookingModal } = useApp();
@@ -116,17 +116,20 @@ export const PortfolioPage: React.FC = () => {
       {/* Case Study Slide-Over Drawer */}
       <AnimatePresence>
         {selected && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setSelected(null)}
-              className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs"
-            />
-            <motion.aside
-              initial={{ x: '100%' }}
+          <motion.div
+            key="portfolio-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs"
+          />
+        )}
+        {selected && (
+          <motion.aside
+            key="portfolio-panel"
+            initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.3, ease: EASE_ENGINEERING }}
@@ -206,8 +209,7 @@ export const PortfolioPage: React.FC = () => {
                   {t.portfolio.requestSimilar}
                 </button>
               </div>
-            </motion.aside>
-          </>
+          </motion.aside>
         )}
       </AnimatePresence>
     </div>

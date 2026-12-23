@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Download, ExternalLink, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import type { SoftwareProduct } from '../types';
 import {
   EASE_ENGINEERING,
   SpotlightCard,
   StatusLabel,
 } from '../components/MotionPrimitives';
-import { SoftwareMockup } from '../components/SoftwareMockup';
-import { formatTZS } from '../utils/commerce';
+import { SoftwareCoverPreview } from '../components/SoftwareCoverPreview';
+import { SoftwareDownloadModal } from '../components/SoftwareDownloadModal';
+import { formatTZS, isValidDirectDownloadUrl } from '../utils/commerce';
 
 const CATEGORIES = ['All', 'Pharmacy', 'Education', 'Business', 'POS & Inventory'] as const;
 
@@ -16,6 +18,7 @@ export const SoftwarePage: React.FC = () => {
   const { store, navigate, t, language, openBookingModal } = useApp();
   const [category, setCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
+  const [downloadProduct, setDownloadProduct] = useState<SoftwareProduct | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -125,31 +128,58 @@ export const SoftwarePage: React.FC = () => {
                     <p className="mt-2 text-sm text-[#64748B] leading-relaxed">{summary}</p>
                   </div>
 
-                  <SoftwareMockup variant={product.previewVariant} compact />
+                  <SoftwareCoverPreview product={product} compact alt={`${title} preview`} />
                 </div>
 
                 <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-xs text-[#64748B]">{product.connectivity}</span>
-                    <span className="font-mono text-base font-bold text-[#0A2540] tabular-nums">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs text-[#64748B] truncate">
+                      {product.platform || product.connectivity}
+                      {product.fileSizeLabel ? ` · ${product.fileSizeLabel}` : ''}
+                    </span>
+                    <span className="font-mono text-base font-bold text-[#0A2540] tabular-nums shrink-0">
                       {formatTZS(basePrice)}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openBookingModal(`${product.name} (Demo Request)`)}
-                      className="h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0A2540] hover:border-[#94A3B8]"
-                    >
-                      {t.software.requestDemo}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/software/${product.slug}`)}
-                      className="h-9 rounded-md bg-[#0A2540] text-xs font-semibold text-[#F8FAFC] hover:bg-[#0F172A]"
-                    >
-                      {t.software.details}
-                    </button>
+                  <div className="space-y-2">
+                    {(product.downloadAccess ?? 'licensed') === 'free_trial' &&
+                    isValidDirectDownloadUrl(product.downloadUrl) ? (
+                      <a
+                        href={product.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#00D4FF] text-xs font-semibold text-[#0A2540] hover:bg-[#00BFE6] transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t.software.downloadBtn}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDownloadProduct(product)}
+                        className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#00D4FF] text-xs font-semibold text-[#0A2540] hover:bg-[#00BFE6] transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t.software.getSoftware}
+                      </button>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openBookingModal(`${product.name} (Demo Request)`)}
+                        className="h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0A2540] hover:border-[#94A3B8]"
+                      >
+                        {t.software.requestDemo}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/software/${product.slug}`)}
+                        className="h-9 rounded-md bg-[#0A2540] text-xs font-semibold text-[#F8FAFC] hover:bg-[#0F172A]"
+                      >
+                        {t.software.details}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </SpotlightCard>
@@ -157,6 +187,11 @@ export const SoftwarePage: React.FC = () => {
           })}
         </div>
       )}
+
+      <SoftwareDownloadModal
+        product={downloadProduct}
+        onClose={() => setDownloadProduct(null)}
+      />
     </div>
   );
 };

@@ -63,17 +63,22 @@ export const ServiceBookingModal: React.FC = () => {
   return (
     <AnimatePresence>
       {bookingServiceTitle && (
-        <>
+        <motion.div
+          key="booking-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={resetAndClose}
+          className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs"
+        />
+      )}
+      {bookingServiceTitle && (
+        <div
+          key="booking-dialog-wrapper"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
+        >
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={resetAndClose}
-            className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-xs"
-          />
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-            <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -242,8 +247,7 @@ export const ServiceBookingModal: React.FC = () => {
                 </form>
               )}
             </motion.div>
-          </div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );

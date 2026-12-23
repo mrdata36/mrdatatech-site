@@ -1,26 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Code2, Headset, MessageCircle, Server, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Code2,
+  Download,
+  ExternalLink,
+  Headset,
+  MessageCircle,
+  Palette,
+  Server,
+  ShieldCheck,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import type { SoftwareProduct } from '../types';
 import {
   EASE_ENGINEERING,
   RevealBlock,
   SpotlightCard,
   StatusLabel,
 } from '../components/MotionPrimitives';
-import { SoftwareMockup } from '../components/SoftwareMockup';
+import { SoftwareCoverPreview } from '../components/SoftwareCoverPreview';
+import { SoftwareDownloadModal } from '../components/SoftwareDownloadModal';
 import { TopologyHero } from '../components/TopologyHero';
-import { buildWhatsAppUrl, formatTZS } from '../utils/commerce';
+import {
+  buildWhatsAppUrl,
+  formatTZS,
+  isValidDirectDownloadUrl,
+} from '../utils/commerce';
 
 const SERVICE_ICONS = {
   code: Code2,
   headset: Headset,
   shield: ShieldCheck,
   server: Server,
+  palette: Palette,
 };
 
 export const HomePage: React.FC = () => {
   const { navigate, store, t, language, openBookingModal } = useApp();
+  const [downloadProduct, setDownloadProduct] = useState<SoftwareProduct | null>(null);
   const featuredProducts = store.products.filter((p) => p.featured).slice(0, 3);
   const generalWa = buildWhatsAppUrl({
     phone: store.settings.whatsappNumber,
@@ -101,7 +119,7 @@ export const HomePage: React.FC = () => {
 
       {/* CORE DISCIPLINES STRIP */}
       <section className="mx-auto max-w-[1280px] px-4 sm:px-6 -mt-12">
-        <div className="grid grid-cols-2 gap-y-5 gap-x-6 border-y border-[#E2E8F0] py-6 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-y-5 gap-x-6 border-y border-[#E2E8F0] py-6 sm:grid-cols-3 lg:grid-cols-6">
           {t.disciplines.map((d) => (
             <div key={d.num} className="space-y-1">
               <p className="font-mono text-[11px] font-semibold text-[#335C67] tabular-nums">{d.num}</p>
@@ -171,29 +189,56 @@ export const HomePage: React.FC = () => {
                     </div>
 
                     <div className={idx === 2 ? 'lg:col-span-6' : ''}>
-                      <SoftwareMockup variant={product.previewVariant} compact={idx === 1} />
+                      <SoftwareCoverPreview product={product} compact={idx === 1} alt={`${title} preview`} />
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-4">
                     <div>
-                      <p className="text-[11px] text-[#64748B]">{t.services.startingFrom}</p>
+                      <p className="text-[11px] text-[#64748B]">
+                        {t.services.startingFrom}
+                        {product.fileSizeLabel ? (
+                          <span className="font-mono ml-2 text-[#335C67]">· {product.fileSizeLabel}</span>
+                        ) : null}
+                      </p>
                       <p className="font-mono text-base font-bold text-[#0A2540] tabular-nums">
                         {formatTZS(startingPrice)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(product.downloadAccess ?? 'licensed') === 'free_trial' &&
+                      isValidDirectDownloadUrl(product.downloadUrl) ? (
+                        <a
+                          href={product.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#00D4FF] px-3 text-xs font-semibold text-[#0A2540] hover:bg-[#00BFE6] whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          {t.software.downloadBtn}
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setDownloadProduct(product)}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#00D4FF] px-3 text-xs font-semibold text-[#0A2540] hover:bg-[#00BFE6] whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          {t.software.getSoftware}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => openBookingModal(`${product.name} (Demo Request)`)}
-                        className="h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#0A2540] hover:border-[#94A3B8] whitespace-nowrap"
+                        className="h-9 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0A2540] hover:border-[#94A3B8] whitespace-nowrap"
                       >
                         {t.software.requestDemo}
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate(`/software/${product.slug}`)}
-                        className="h-9 rounded-md bg-[#0A2540] px-3.5 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0F172A] whitespace-nowrap"
+                        className="h-9 rounded-md bg-[#0A2540] px-3 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0F172A] whitespace-nowrap"
                       >
                         {t.software.details}
                       </button>
@@ -225,35 +270,73 @@ export const HomePage: React.FC = () => {
           </button>
         </RevealBlock>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {store.services.map((srv, idx) => {
-            const Icon = SERVICE_ICONS[srv.icon];
+            const Icon = SERVICE_ICONS[srv.icon] ?? Code2;
             const title = language === 'sw' ? srv.titleSw : srv.titleEn;
             const tagline = language === 'sw' ? srv.taglineSw : srv.taglineEn;
+            const isCreative = srv.id === 'srv-graphics';
+            const waUrl = buildWhatsAppUrl({
+              phone: store.settings.whatsappNumber,
+              itemName: title,
+              priceTzs: srv.startingPriceTzs,
+              language,
+              context: isCreative ? 'creative' : 'service',
+            });
             return (
-              <RevealBlock key={srv.id} delay={idx * 0.05}>
+              <RevealBlock
+                key={srv.id}
+                delay={idx * 0.05}
+                className={isCreative ? 'md:col-span-2 lg:col-span-2' : ''}
+              >
                 <SpotlightCard className="h-full p-6 flex flex-col justify-between gap-5 shadow-xs">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-semibold text-[#335C67] tabular-nums">
                         {srv.number}.
                       </span>
-                      <Icon className="w-5 h-5 text-[#94A3B8]" />
+                      <Icon className={`w-5 h-5 ${isCreative ? 'text-[#00BFE6]' : 'text-[#94A3B8]'}`} />
                     </div>
                     <h3 className="text-lg font-bold text-[#0A2540]">{title}</h3>
                     <p className="text-sm text-[#64748B] leading-relaxed">{tagline}</p>
+                    {srv.tools && srv.tools.length > 0 && (
+                      <p className="font-mono text-[11px] font-semibold text-[#335C67]">
+                        {t.services.toolsLabel}: {srv.tools.join(' · ')}
+                      </p>
+                    )}
+                    {isCreative && (
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#335C67] pt-1">
+                        {(language === 'sw' ? srv.deliverablesSw : srv.deliverablesEn).map((d) => (
+                          <li key={d} className="flex items-start gap-2">
+                            <span className="text-[#00BFE6] font-bold mt-0.5">—</span>
+                            <span>{d}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
                     <span className="font-mono text-xs font-semibold text-[#0A2540] tabular-nums">
                       {t.services.startingFrom} {formatTZS(srv.startingPriceTzs)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => openBookingModal(title)}
-                      className="text-xs font-semibold text-[#0A2540] hover:text-[#335C67] underline decoration-[#00D4FF] decoration-2 underline-offset-4 whitespace-nowrap"
-                    >
-                      {t.home.requestService}
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        {t.services.askWhatsApp}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openBookingModal(title)}
+                        className="text-xs font-semibold text-[#0A2540] hover:text-[#335C67] underline decoration-[#00D4FF] decoration-2 underline-offset-4 whitespace-nowrap"
+                      >
+                        {isCreative ? t.services.bookCreative : t.home.requestService}
+                      </button>
+                    </div>
                   </div>
                 </SpotlightCard>
               </RevealBlock>
@@ -373,6 +456,11 @@ export const HomePage: React.FC = () => {
           </div>
         </RevealBlock>
       </section>
+
+      <SoftwareDownloadModal
+        product={downloadProduct}
+        onClose={() => setDownloadProduct(null)}
+      />
     </div>
   );
 };

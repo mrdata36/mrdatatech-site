@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   DEMO_ADMIN_EMAIL,
   DEMO_ADMIN_PIN,
+  DEMO_CUSTOMER_EMAIL,
+  DEMO_CUSTOMER_PASS,
   MrDataStoreService,
   type StorageAdapter,
 } from './store';
@@ -20,13 +22,14 @@ class MemoryStorage implements StorageAdapter {
   }
 }
 
-test('store service persists orders, quotes, tickets, products, and settings', () => {
+test('store service handles orders, idempotent auto-licensing, rejection, quotes, tickets, and lookup', () => {
   const service = new MrDataStoreService(new MemoryStorage());
   let state = service.loadState();
   assert.equal(state.products.length, 3);
-  assert.equal(state.orders.length, 0);
+  const initialOrdersCount = state.orders.length;
+  const initialLicensesCount = state.licenses.length;
 
-  // Create order & verify
+  // Create order & verify (should auto-issue 1 license idempotently)
   const orderRes = service.createOrder(state, {
     customerName: 'Neema Paul',
     businessName: 'Afya Pharmacy',
@@ -49,11 +52,52 @@ test('store service persists orders, quotes, tickets, products, and settings', (
     ],
   });
   state = orderRes.state;
+  assert.equal(state.orders.length, initialOrdersCount + 1);
   assert.equal(orderRes.order.totalTzs, 1650000);
-  assert.equal(orderRes.order.status, 'Pending');
+  assert.equal(orderRes.order.status, 'Payment Submitted');
+  assert.ok(orderRes.order.id.startsWith('ORD-'));
 
-  state = service.updateOrderStatus(state, orderRes.order.id, 'Verified');
+  const verified1 = service.updateOrderStatus(state, orderRes.order.id, 'Verified');
+  state = verified1.state;
+  assert.equal(verified1.issuedLicenses.length, 1);
+  assert.match(verified1.issuedLicenses[0].licenseKey, /^MRDATA-PH-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
   assert.equal(service.loadState().orders[0].status, 'Verified');
+  assert.equal(service.loadState().licenses.length, initialLicensesCount + 1);
+
+  // Verifying again must NOT duplicate the license key
+  const verified2 = service.updateOrderStatus(state, orderRes.order.id, 'Verified');
+  state = verified2.state;
+  assert.equal(verified2.issuedLicenses.length, 0);
+  assert.equal(service.loadState().licenses.length, initialLicensesCount + 1);
+
+  // Reject another order with reason
+  const rejOrder = service.createOrder(state, {
+    customerName: 'Test Buyer',
+    businessName: 'Test Co',
+    email: 'buyer@test.tz',
+    phone: '0712111000',
+    paymentMethod: 'M-Pesa',
+    transactionRef: 'BADREF01',
+    items: orderRes.order.items,
+  });
+  state = service.updateOrderStatus(rejOrder.state, rejOrder.order.id, 'Rejected', {
+    rejectionReason: 'Reference not found in statement.',
+  }).state;
+  assert.equal(state.orders[0].status, 'Rejected');
+  assert.equal(state.orders[0].rejectionReason, 'Reference not found in statement.');
+
+  // Lookup by ID (case-insensitive)
+  const hit = service.lookupById(state, orderRes.order.id.toLowerCase());
+  assert.equal(hit?.kind, 'order');
+  assert.equal(service.lookupById(state, 'DOES-NOT-EXIST'), null);
+
+  // Device reset & renewal on issued license
+  const issuedId = verified1.issuedLicenses[0].id;
+  state = service.updateLicense(state, issuedId, { usedDevices: 2, status: 'Expired' });
+  state = service.resetLicenseDevices(state, issuedId);
+  assert.equal(state.licenses.find((l) => l.id === issuedId)?.usedDevices, 0);
+  state = service.renewLicense(state, issuedId, 1);
+  assert.equal(state.licenses.find((l) => l.id === issuedId)?.status, 'Active');
 
   // Create quote & update notes
   const quoteRes = service.createQuote(state, {
@@ -71,7 +115,7 @@ test('store service persists orders, quotes, tickets, products, and settings', (
     internalNotes: 'Sent TZS 1.45M proposal.',
   });
   assert.equal(service.loadState().quotes[0].status, 'Quoted');
-  assert.equal(service.loadState().quotes[0].internalNotes, 'Sent TZS 1.45M proposal.');
+  assert.equal(service.lookupById(state, quoteRes.quote.id)?.kind, 'quote');
 
   // Create ticket & resolve
   const ticketRes = service.createTicket(state, {
@@ -88,13 +132,44 @@ test('store service persists orders, quotes, tickets, products, and settings', (
     resolutionNote: 'Verified off-site backup archive integrity.',
   });
   assert.equal(service.loadState().tickets[0].status, 'Resolved');
+  assert.equal(service.lookupById(state, ticketRes.ticket.id)?.kind, 'ticket');
 
-  // Update settings live
+  // Customer auth: demo login + register duplicate guard
+  assert.equal(service.loginCustomer(state, DEMO_CUSTOMER_EMAIL, 'wrong'), null);
+  const cust = service.loginCustomer(state, DEMO_CUSTOMER_EMAIL, DEMO_CUSTOMER_PASS);
+  assert.ok(cust);
+  assert.equal(service.getCustomerSession(state)?.email, DEMO_CUSTOMER_EMAIL);
+  service.logoutCustomer();
+  assert.equal(service.getCustomerSession(state), null);
+
+  const dup = service.registerCustomer(state, {
+    fullName: 'Dup',
+    businessName: 'Dup Co',
+    email: DEMO_CUSTOMER_EMAIL,
+    phone: '0712000000',
+    password: 'password123',
+  });
+  assert.ok(dup.error);
+
+  const reg = service.registerCustomer(state, {
+    fullName: 'Juma Ally',
+    businessName: 'Juma Stores',
+    email: 'juma@stores.tz',
+    phone: '0755000111',
+    password: 'secret',
+  });
+  assert.ok(reg.customer);
+  state = reg.state;
+  assert.equal(service.getCustomerSession(state)?.email, 'juma@stores.tz');
+
+  // Update settings live (including maintenanceMode)
   state = service.updateSettings(state, {
     ...state.settings,
     whatsappNumber: '+255 712 111 222',
+    maintenanceMode: true,
   });
   assert.equal(service.loadState().settings.whatsappNumber, '+255 712 111 222');
+  assert.equal(service.loadState().settings.maintenanceMode, true);
 
   // Demo admin login check
   assert.equal(service.loginAdmin('wrong@email.com', '0000'), false);
@@ -102,4 +177,67 @@ test('store service persists orders, quotes, tickets, products, and settings', (
   assert.equal(service.isAdminAuthenticated(), true);
   service.logoutAdmin();
   assert.equal(service.isAdminAuthenticated(), false);
+});
+
+test('store service migrates legacy persisted state with Graphics & Motion and download metadata', () => {
+  const storage = new MemoryStorage();
+  storage.setItem(
+    'mrdata_tech_store_v2',
+    JSON.stringify({
+      services: [
+        {
+          id: 'srv-software',
+          number: '01',
+          titleEn: 'Software Development',
+          titleSw: 'Uundaji wa Mifumo',
+          taglineEn: 'Custom',
+          taglineSw: 'Maalum',
+          descriptionEn: 'Desc',
+          descriptionSw: 'Maelezo',
+          deliverablesEn: [],
+          deliverablesSw: [],
+          startingPriceTzs: 1500000,
+          icon: 'code',
+        },
+      ],
+      projects: [],
+      products: [
+        {
+          id: 'prod-pharmacy',
+          slug: 'pharmacy-management-system',
+          name: 'Custom Pharmacy Name',
+          nameSw: 'Famasia',
+          category: 'Pharmacy',
+          status: 'Available',
+          version: 'Release 2.4',
+          connectivity: 'Offline-First + Cloud Sync',
+          summaryEn: 'Summary',
+          summarySw: 'Muhtasari',
+          descriptionEn: 'Desc',
+          descriptionSw: 'Maelezo',
+          highlightsEn: [],
+          highlightsSw: [],
+          featuresEn: [],
+          featuresSw: [],
+          requirementsEn: [],
+          requirementsSw: [],
+          tiers: [],
+          faqs: [],
+          previewVariant: 'pharmacy',
+          featured: true,
+        },
+      ],
+    })
+  );
+
+  const service = new MrDataStoreService(storage);
+  const loaded = service.loadState();
+
+  assert.ok(loaded.services.some((s) => s.id === 'srv-graphics'));
+  assert.ok(loaded.projects.some((p) => p.category === 'Graphics & Motion'));
+  const ph = loaded.products.find((p) => p.id === 'prod-pharmacy');
+  assert.equal(ph?.name, 'Custom Pharmacy Name');
+  assert.equal(ph?.platform, 'Windows / Linux / Offline');
+  assert.equal(ph?.fileSizeLabel, '64 MB');
+  assert.equal(ph?.downloadAccess, 'licensed');
 });
