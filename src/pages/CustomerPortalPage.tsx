@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
@@ -42,6 +44,7 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
   // Auth form state
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [authError, setAuthError] = useState('');
 
   const [regName, setRegName] = useState('');
@@ -49,6 +52,7 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
   const [regEmail, setRegEmail] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
 
   // Invoice modal
   const [invoiceOrder, setInvoiceOrder] = useState<OrderRecord | null>(null);
@@ -152,8 +156,27 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
               <input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} placeholder="+255 7XX XXX XXX" className={INPUT_CLS} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#335C67] mb-1">Password *</label>
-              <input type="password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} className={INPUT_CLS} />
+              <label className="block text-xs font-medium text-[#335C67] mb-1" htmlFor="reg-pass">
+                Password *
+              </label>
+              <div className="relative">
+                <input
+                  id="reg-pass"
+                  type={showRegPassword ? 'text' : 'password'}
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  className={`${INPUT_CLS} pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRegPassword((prev) => !prev)}
+                  aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showRegPassword}
+                  className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-[#64748B] hover:text-[#0A2540] transition-colors"
+                >
+                  {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             {authError && <p className="text-xs text-rose-600">{authError}</p>}
             <button
@@ -227,14 +250,25 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
               <label className="block text-xs font-medium text-[#335C67] mb-1" htmlFor="cust-pass">
                 Password
               </label>
-              <input
-                id="cust-pass"
-                type="password"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="••••••••"
-                className={INPUT_CLS}
-              />
+              <div className="relative">
+                <input
+                  id="cust-pass"
+                  type={showLoginPassword ? 'text' : 'password'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className={`${INPUT_CLS} pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((prev) => !prev)}
+                  aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showLoginPassword}
+                  className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-[#64748B] hover:text-[#0A2540] transition-colors"
+                >
+                  {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             {authError && <p className="text-xs text-rose-600">{authError}</p>}
             <button

@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   BookOpen,
   Download,
+  Eye,
+  EyeOff,
   FileDown,
   FileText,
   KeyRound,
@@ -169,6 +171,7 @@ export const AdminPage: React.FC = () => {
   // Login form
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPin, setLoginPin] = useState('');
+  const [showLoginPin, setShowLoginPin] = useState(false);
   const [loginError, setLoginError] = useState('');
 
   // Product editor state
@@ -271,14 +274,25 @@ export const AdminPage: React.FC = () => {
               <label className="block text-xs font-medium text-[#335C67] mb-1.5" htmlFor="adm-pin">
                 Demo PIN
               </label>
-              <input
-                id="adm-pin"
-                type="password"
-                value={loginPin}
-                onChange={(e) => setLoginPin(e.target.value)}
-                placeholder="••••"
-                className={`${INPUT_LG_CLS} font-mono`}
-              />
+              <div className="relative">
+                <input
+                  id="adm-pin"
+                  type={showLoginPin ? 'text' : 'password'}
+                  value={loginPin}
+                  onChange={(e) => setLoginPin(e.target.value)}
+                  placeholder="••••"
+                  className={`${INPUT_LG_CLS} font-mono pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPin((prev) => !prev)}
+                  aria-label={showLoginPin ? 'Hide PIN' : 'Show PIN'}
+                  aria-pressed={showLoginPin}
+                  className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-[#64748B] hover:text-[#0A2540] transition-colors"
+                >
+                  {showLoginPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             {loginError && <p className="text-xs text-rose-600">{loginError}</p>}
             <button

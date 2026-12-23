@@ -28,7 +28,7 @@ function getNode(id: string) {
 
 export const TopologyHero: React.FC<{ caption: string }> = ({ caption }) => {
   return (
-    <div className="relative rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 overflow-hidden shadow-[0_1px_3px_rgba(10,37,64,0.04)]">
+    <div className="relative rounded-xl bg-white p-5 sm:p-6 overflow-hidden">
       <div className="absolute inset-0 bg-engineering-grid opacity-55 pointer-events-none" />
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3 mb-4">
         <span className="font-mono text-[11px] font-medium text-[#335C67] truncate">{caption}</span>
