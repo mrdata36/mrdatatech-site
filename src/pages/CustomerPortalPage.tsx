@@ -15,7 +15,6 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { DEMO_CUSTOMER_EMAIL, DEMO_CUSTOMER_PASS } from '../services/store';
 import type { OrderRecord, RoutePath, TicketPriority } from '../types';
 import { formatDateShort, formatTZS, isExpiringWithinDays, validateTicketForm } from '../utils/commerce';
 import { EASE_ENGINEERING, StatusLabel } from '../components/MotionPrimitives';
@@ -210,22 +209,12 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
             <p className="text-xs text-[#64748B]">{t.customer.loginDesc}</p>
           </div>
 
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-1">
-            <p className="text-[#64748B]">{t.customer.demoHint}</p>
-            <p className="font-mono text-[#335C67]">
-              Email: <span className="font-semibold text-[#0A2540]">{DEMO_CUSTOMER_EMAIL}</span>
-            </p>
-            <p className="font-mono text-[#335C67]">
-              Password: <span className="font-semibold text-[#0A2540]">{DEMO_CUSTOMER_PASS}</span>
-            </p>
-          </div>
-
           <form
             onSubmit={(e) => {
               e.preventDefault();
               const ok = loginCustomer(loginEmail, loginPassword);
               if (!ok) {
-                setAuthError(`Invalid credentials. Try ${DEMO_CUSTOMER_EMAIL} / ${DEMO_CUSTOMER_PASS}.`);
+                setAuthError('Invalid email or password.');
                 return;
               }
               setAuthError('');
@@ -240,9 +229,10 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
               <input
                 id="cust-email"
                 type="email"
+                autoComplete="username"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder={DEMO_CUSTOMER_EMAIL}
+                placeholder="you@example.com"
                 className={INPUT_CLS}
               />
             </div>
@@ -254,6 +244,7 @@ export const CustomerPortalPage: React.FC<{ route: RoutePath }> = ({ route }) =>
                 <input
                   id="cust-pass"
                   type={showLoginPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"

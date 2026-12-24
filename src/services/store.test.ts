@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEMO_ADMIN_EMAIL,
-  DEMO_ADMIN_PIN,
   DEMO_CUSTOMER_EMAIL,
   DEMO_CUSTOMER_PASS,
   MrDataStoreService,
   type StorageAdapter,
 } from './store';
+import { sha256Hex } from '../utils/sha256';
 
 class MemoryStorage implements StorageAdapter {
   private map = new Map<string, string>();
@@ -171,12 +170,20 @@ test('store service handles orders, idempotent auto-licensing, rejection, quotes
   assert.equal(service.loadState().settings.whatsappNumber, '+255 712 111 222');
   assert.equal(service.loadState().settings.maintenanceMode, true);
 
-  // Demo admin login check
+  // Admin login rejects invalid credentials and old demo defaults
   assert.equal(service.loginAdmin('wrong@email.com', '0000'), false);
-  assert.equal(service.loginAdmin(DEMO_ADMIN_EMAIL, DEMO_ADMIN_PIN), true);
-  assert.equal(service.isAdminAuthenticated(), true);
-  service.logoutAdmin();
+  assert.equal(service.loginAdmin('admin@mrdatatech.tz', '2026'), false);
   assert.equal(service.isAdminAuthenticated(), false);
+
+  // Verify pure-TS SHA-256 matches standard NIST test vectors
+  assert.equal(
+    sha256Hex(''),
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+  );
+  assert.equal(
+    sha256Hex('abc'),
+    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+  );
 });
 
 test('store service migrates legacy persisted state with Graphics & Motion and download metadata', () => {

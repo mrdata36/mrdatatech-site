@@ -36,14 +36,17 @@ import {
   tierToLicenseType,
 } from '../utils/commerce';
 
+import { constantTimeEqual, sha256Hex } from '../utils/sha256';
+
 const STORAGE_KEY = 'mrdata_tech_store_v2';
 const CART_KEY = 'mrdata_tech_cart_v1';
 const AUTH_KEY = 'mrdata_tech_admin_session_v1';
 const CUSTOMER_AUTH_KEY = 'mrdata_tech_customer_session_v1';
 
-// Demo admin credentials clearly noted on the login screen
-export const DEMO_ADMIN_EMAIL = 'admin@mrdatatech.tz';
-export const DEMO_ADMIN_PIN = '2026';
+// Salted SHA-256 digests for client-side admin login (swap for server-side Sanctum/Firebase Auth in production)
+const ADMIN_AUTH_SALT = 'mrdata-admin-salt-v1:';
+const ADMIN_EMAIL_DIGEST = 'dd6751586c7e7e9f12fb77131daa36fea4fa6d53c6b723c612c3e111a131af13';
+const ADMIN_PASSWORD_DIGEST = 'd9e9dd7bb342dda5d7f1575b515ee95e63fb967ced0e07a8449faf4486c0f521';
 
 // Demo customer credentials clearly noted on the Customer Portal login screen
 export const DEMO_CUSTOMER_EMAIL = 'demo@customer.tz';
@@ -197,8 +200,12 @@ export class MrDataStoreService {
     return this.storage.getItem(AUTH_KEY) === 'active';
   }
 
-  loginAdmin(email: string, pin: string): boolean {
-    const ok = email.trim().toLowerCase() === DEMO_ADMIN_EMAIL && pin.trim() === DEMO_ADMIN_PIN;
+  loginAdmin(email: string, password: string): boolean {
+    const emailDigest = sha256Hex(ADMIN_AUTH_SALT + email.trim().toLowerCase());
+    const passwordDigest = sha256Hex(ADMIN_AUTH_SALT + password);
+    const ok =
+      constantTimeEqual(emailDigest, ADMIN_EMAIL_DIGEST) &&
+      constantTimeEqual(passwordDigest, ADMIN_PASSWORD_DIGEST);
     if (ok) {
       this.storage.setItem(AUTH_KEY, 'active');
     }

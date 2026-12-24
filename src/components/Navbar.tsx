@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { RoutePath } from '../types';
 import { BrandMark } from './BrandMark';
@@ -90,7 +90,7 @@ export const Navbar: React.FC = () => {
             })}
           </nav>
 
-          {/* Zone 3: Language toggle, Cart, Admin lock, Primary CTA */}
+          {/* Zone 3: Language toggle, Cart, Portal, Primary CTA */}
           <div className="flex items-center gap-2 shrink-0">
             {/* EN / SW Toggle */}
             <div
@@ -145,21 +145,6 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <User className="w-4 h-4" />
-            </button>
-
-            {/* Admin Lock Icon */}
-            <button
-              type="button"
-              onClick={() => handleNav('/admin')}
-              aria-label="Admin Dashboard"
-              title={t.nav.admin}
-              className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-md border transition-colors shrink-0 ${
-                route === '/admin'
-                  ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-[#0A2540]'
-                  : 'border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0A2540] hover:border-[#94A3B8]'
-              }`}
-            >
-              <Lock className="w-4 h-4" />
             </button>
 
             {/* Primary CTA */}
@@ -257,14 +242,6 @@ export const Navbar: React.FC = () => {
                 >
                   <User className="w-4 h-4" />
                   {t.nav.portal}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/admin')}
-                  className="flex min-h-[44px] items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 text-left text-sm font-medium text-[#335C67] hover:text-[#0A2540]"
-                >
-                  <Lock className="w-4 h-4" />
-                  {t.nav.admin}
                 </button>
               </div>
 

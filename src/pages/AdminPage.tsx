@@ -26,7 +26,6 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PIN } from '../services/store';
 import type {
   ArticleCategory,
   InsightArticle,
@@ -226,7 +225,7 @@ export const AdminPage: React.FC = () => {
     e.preventDefault();
     const ok = loginAdmin(loginEmail, loginPin);
     if (!ok) {
-      setLoginError(`Invalid credentials. Use ${DEMO_ADMIN_EMAIL} and PIN ${DEMO_ADMIN_PIN}.`);
+      setLoginError('Invalid email or password.');
       return;
     }
     setLoginError('');
@@ -242,17 +241,7 @@ export const AdminPage: React.FC = () => {
             </div>
             <h1 className="text-xl font-bold text-[#0A2540]">Admin CMS Login</h1>
             <p className="text-xs text-[#64748B]">
-              Protected demo console for managing software, orders, licenses, releases, articles, and live settings.
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-1">
-            <p className="text-[#64748B]">Demo Credentials (localStorage session):</p>
-            <p className="font-mono text-[#335C67]">
-              Email: <span className="font-semibold text-[#0A2540]">{DEMO_ADMIN_EMAIL}</span>
-            </p>
-            <p className="font-mono text-[#335C67]">
-              PIN: <span className="font-semibold text-[#0A2540]">{DEMO_ADMIN_PIN}</span>
+              Sign in to manage software, orders, licenses, releases, articles, and live settings.
             </p>
           </div>
 
@@ -264,29 +253,31 @@ export const AdminPage: React.FC = () => {
               <input
                 id="adm-email"
                 type="email"
+                autoComplete="username"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder={DEMO_ADMIN_EMAIL}
+                placeholder="you@example.com"
                 className={INPUT_LG_CLS}
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#335C67] mb-1.5" htmlFor="adm-pin">
-                Demo PIN
+                Password
               </label>
               <div className="relative">
                 <input
                   id="adm-pin"
                   type={showLoginPin ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={loginPin}
                   onChange={(e) => setLoginPin(e.target.value)}
-                  placeholder="••••"
-                  className={`${INPUT_LG_CLS} font-mono pr-10`}
+                  placeholder="••••••••"
+                  className={`${INPUT_LG_CLS} pr-10`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowLoginPin((prev) => !prev)}
-                  aria-label={showLoginPin ? 'Hide PIN' : 'Show PIN'}
+                  aria-label={showLoginPin ? 'Hide password' : 'Show password'}
                   aria-pressed={showLoginPin}
                   className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-[#64748B] hover:text-[#0A2540] transition-colors"
                 >
